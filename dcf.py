@@ -1,4 +1,6 @@
 
+import yfinance as yf
+
 def project_cash_flows(last_fcf, growth_rate, years):
     """Forecast free cash flow for future year."""
     cash_flows = []
@@ -28,19 +30,36 @@ def value_per_share(enterprise_value, cash, debt, shares_outstanding):
     equity_value = enterprise_value + cash - debt
     return equity_value / shares_outstanding
 
-flows = project_cash_flows(last_fcf=100, growth_rate=0.05, years=5)
-pvs = discount_cash_flows(flows, discount_rate=0.10)
+def get_company_data(symbol):
+    """download what the DCF needs for one company from Yahoo Finance"""
+    ticker = yf.Ticker(symbol)
+    info = ticker.info
+    fcf_history = ticker.cashflow.loc["Free Cash Flow"].dropna()
+    return {
+        "price": info["currentPrice"], 
+        "shares": info["sharesOutstanding"], 
+        "cash": info["totalCash"],
+        "debt": info["totalDebt"],
+        "last_fcf": fcf_history.iloc[0]
+    }
 
-print("Forecast:", flows)
-print("Present Value:", pvs)
-print("Sum of Present Values:", sum(pvs))
+company = get_company_data("AAPL")
 
-tv = terminal_value(flows[-1], discount_rate=0.10, terminal_growth=0.02)
-pv_tv = tv / (1 + 0.10) ** len(flows)
-print("Terminal Value:", tv)
-print("Present Value of Terminal Value:", pv_tv)
-print("Enterprise value:", sum(pvs) + pv_tv)
+growth = 0.05
+discount_rate = 0.09
+terminal_growth = 0.025
+years = 5
 
+flows = project_cash_flows(company["last_fcf"], growth, years)
+pvs = discount_cash_flows(flows, discount_rate)
+tv = terminal_value(flows[-1], discount_rate, terminal_growth)
+pv_tv = tv / (1 + discount_rate) ** years
 ev = sum(pvs) + pv_tv
-price = value_per_share(enterprise_value=ev, cash=50, debt=200, shares_outstanding=10)
-print(f"Value per share: {price:.2f}")
+intrinsic = value_per_share(ev, company["cash"], company["debt"], company["shares"])
+upside = intrinsic / company["price"] - 1
+
+print(f"Last FCF: ${company['last_fcf'] / 1e9:.1f}bn")
+print(f"Enterprise value: ${ev / 1e9:,.0f}bn")
+print(f"Intrinsic value per share: ${intrinsic:.2f}")
+print(f"Current share price: ${company['price']:.2f}")
+print(f"Upside / downside: {upside:.1%}")
