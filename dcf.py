@@ -43,23 +43,20 @@ def get_company_data(symbol):
         "last_fcf": fcf_history.iloc[0]
     }
 
+def dcf_value_per_share(company, growth, discount_rate, terminal_growth, years=5):
+    """Run the full DCF and return intrinsic value per share"""
+    flows = project_cash_flows(company["last_fcf"], growth, years)
+    pvs = discount_cash_flows(flows, discount_rate)
+    tvs = terminal_value(flows[-1], discount_rate, terminal_growth)
+    pv_tv = tvs / (1 + discount_rate) ** years
+    ev = sum(pvs) + pv_tv
+    return value_per_share(ev, company["cash"], company["debt"], company["shares"])
+
 company = get_company_data("AAPL")
 
-growth = 0.05
-discount_rate = 0.09
-terminal_growth = 0.025
-years = 5
-
-flows = project_cash_flows(company["last_fcf"], growth, years)
-pvs = discount_cash_flows(flows, discount_rate)
-tv = terminal_value(flows[-1], discount_rate, terminal_growth)
-pv_tv = tv / (1 + discount_rate) ** years
-ev = sum(pvs) + pv_tv
-intrinsic = value_per_share(ev, company["cash"], company["debt"], company["shares"])
+intrinsic = dcf_value_per_share(company, growth=0.05, discount_rate=0.09, terminal_growth=0.025)
 upside = intrinsic / company["price"] - 1
 
-print(f"Last FCF: ${company['last_fcf'] / 1e9:.1f}bn")
-print(f"Enterprise value: ${ev / 1e9:,.0f}bn")
 print(f"Intrinsic value per share: ${intrinsic:.2f}")
 print(f"Current share price: ${company['price']:.2f}")
 print(f"Upside / downside: {upside:.1%}")
