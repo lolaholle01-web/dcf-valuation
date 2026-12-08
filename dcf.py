@@ -23,6 +23,11 @@ def terminal_value(last_fcf, discount_rate, terminal_growth):
         raise ValueError("Discount rate must be greater than terminal growth rate.")
     return last_fcf * (1 + terminal_growth) / (discount_rate - terminal_growth)
 
+def value_per_share(enterprise_value, cash, debt, shares_outstanding):
+    """Turn enterprise value into intrinsic value per share."""
+    equity_value = enterprise_value + cash - debt
+    return equity_value / shares_outstanding
+
 flows = project_cash_flows(last_fcf=100, growth_rate=0.05, years=5)
 pvs = discount_cash_flows(flows, discount_rate=0.10)
 
@@ -35,3 +40,7 @@ pv_tv = tv / (1 + 0.10) ** len(flows)
 print("Terminal Value:", tv)
 print("Present Value of Terminal Value:", pv_tv)
 print("Enterprise value:", sum(pvs) + pv_tv)
+
+ev = sum(pvs) + pv_tv
+price = value_per_share(enterprise_value=ev, cash=50, debt=200, shares_outstanding=10)
+print(f"Value per share: {price:.2f}")
