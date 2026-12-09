@@ -62,22 +62,32 @@ def sensitivity_table(company, growth, discount_rates, terminal_growths):
         table[f"g={g:.1%}"] = column 
     return pd.DataFrame(table, index=[f"r={r:.1%}" for r in discount_rates])
 
-company = get_company_data("AAPL")
+if __name__ == "__main__":
+    company = get_company_data("AAPL")
+    intrinsic = dcf_value_per_share(company, growth=0.05, discount_rate=0.09, terminal_growth=0.025)
+    upside = intrinsic / company["price"] - 1
+    print(f"Intrinsic value per share: ${intrinsic:.2f}")
+    print(f"Current share price: ${company['price']:.2f}")
+    print(f"Upside / downside: {upside:.1%}")
 
-intrinsic = dcf_value_per_share(company, growth=0.05, discount_rate=0.09, terminal_growth=0.025)
-upside = intrinsic / company["price"] - 1
-
-print(f"Intrinsic value per share: ${intrinsic:.2f}")
-print(f"Current share price: ${company['price']:.2f}")
-print(f"Upside / downside: {upside:.1%}")
-
-table = sensitivity_table(
+    table = sensitivity_table(
     company,
     growth=0.05,
     discount_rates=[0.08, 0.085, 0.09, 0.095, 0.10],
-    terminal_growths=[0.015, 0.02, 0.025, 0.03, 0.035],
-)
+    terminal_growths=[0.015, 0.02, 0.025, 0.03, 0.035],)
 
-print()
-print("Value per share (rows: discount rate, columns: terminal growth)")
-print(table.round(2))
+    print()
+    print("Value per share (rows: discount rate, columns: terminal growth)")
+    print(table.round(2))
+
+    
+
+
+
+
+
+
+
+
+
+
