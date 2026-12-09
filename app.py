@@ -1,5 +1,5 @@
 import streamlit as st
-from dcf import get_company_data, dcf_value_per_share
+from dcf import get_company_data, dcf_value_per_share, sensitivity_table
 
 st.title("DCF Valuation Model")
 
@@ -16,3 +16,12 @@ col1, col2, col3 = st.columns(3)
 col1.metric("Intrinsic value", f"${intrinsic:.2f}")
 col2.metric("Share price", f"${company['price']:.2f}")
 col3.metric("Upside / downside", f"{upside:.1%}")
+
+wacc_range = [wacc + step / 100 for step in range(-3, 4)]
+growth_range = [terminal_growth + step / 100 for step in [-1, -0.5, 0, 0.5, 1]]
+
+table = sensitivity_table(company, growth, wacc_range, growth_range)
+
+st.subheader("Sensitivity: value per share")
+st.caption("Rows: WACC ±3%. Columns: terminal growth ±1%. n/a = terminal growth at or above WACC.")
+st.dataframe(table.style.format("${:.2f}", na_rep="n/a"))

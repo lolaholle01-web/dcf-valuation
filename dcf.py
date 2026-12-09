@@ -58,7 +58,10 @@ def sensitivity_table(company, growth, discount_rates, terminal_growths):
     for g in terminal_growths:
         column = []
         for r in discount_rates:
-            column.append(dcf_value_per_share(company, growth, r, g))
+            try: 
+                column.append(dcf_value_per_share(company, growth, r, g))
+            except ValueError:
+                column.append(None)
         table[f"g={g:.1%}"] = column 
     return pd.DataFrame(table, index=[f"r={r:.1%}" for r in discount_rates])
 
