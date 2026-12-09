@@ -36,6 +36,8 @@ def get_company_data(symbol):
     info = ticker.info
     fcf_history = ticker.cashflow.loc["Free Cash Flow"].dropna()
     return {
+        "name": info.get("longName", symbol),
+        "sector": info.get("sector", "Unknown sector"),
         "price": info["currentPrice"], 
         "shares": info["sharesOutstanding"], 
         "cash": info["totalCash"],

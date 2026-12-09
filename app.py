@@ -23,6 +23,9 @@ if company["last_fcf"] <= 0:
 
 
 intrinsic = dcf_value_per_share(company, growth, wacc, terminal_growth)
+market_cap = company["price"] * company["shares"]
+st.header(company["name"])
+st.caption(f"{company['sector']} · Market cap ${market_cap / 1e9:,.0f}bn")
 upside = intrinsic / company["price"] - 1
 
 col1, col2, col3 = st.columns(3)
