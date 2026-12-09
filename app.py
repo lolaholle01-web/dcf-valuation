@@ -8,7 +8,11 @@ growth = st.slider("FCF growth (%)", 0.0, 20.0, 5.0, 0.5) / 100
 wacc = st.slider("WACC (%)", 5.0, 15.0, 9.0, 0.5) / 100
 terminal_growth = st.slider("Terminal growth (%)", 0.0, 4.0, 2.5, 0.5) / 100
 
-company = get_company_data(ticker)
+@st.cache_data(ttl=3600)
+def load_company(ticker):
+    return get_company_data(ticker)
+company = load_company(ticker)
+
 intrinsic = dcf_value_per_share(company, growth, wacc, terminal_growth)
 upside = intrinsic / company["price"] - 1
 
