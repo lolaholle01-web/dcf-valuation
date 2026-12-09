@@ -11,7 +11,16 @@ terminal_growth = st.slider("Terminal growth (%)", 0.0, 4.0, 2.5, 0.5) / 100
 @st.cache_data(ttl=3600)
 def load_company(ticker):
     return get_company_data(ticker)
-company = load_company(ticker)
+try:
+    company = load_company(ticker)
+except Exception:
+    st.error(f"Couldn't load financial data for '{ticker}'. Check the ticker and try again.")
+    st.stop()
+
+if company["last_fcf"] <= 0:
+    st.warning(f"{ticker} has negative free cash flow, so a simple DCF can't value it meaningfully.")
+    st.stop()
+
 
 intrinsic = dcf_value_per_share(company, growth, wacc, terminal_growth)
 upside = intrinsic / company["price"] - 1
